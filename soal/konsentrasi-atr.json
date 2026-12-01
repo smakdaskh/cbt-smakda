@@ -1,0 +1,70 @@
+{
+  "id": "konsentrasi-atr",
+  "nama": "Konsentrasi Keahlian ATR",
+  "durasiMenit": 45,
+  "acakSoal": true,
+  "acakOpsi": true,
+  "tampilkanNilai": true,
+  "soal": [
+    {
+      "id": "1",
+      "teks": "Bagian lambung ternak ruminansia yang berfungsi sebagai lambung sejati tempat pencernaan enzimatis berlangsung adalah...",
+      "gambar": "",
+      "opsi": {
+        "A": "Rumen",
+        "B": "Retikulum",
+        "C": "Abomasum",
+        "D": "Omasum",
+        "E": "Sekum"
+      }
+    },
+    {
+      "id": "2",
+      "teks": "Tujuan utama pemberian Urea Molasses Block (UMB) pada ternak ruminansia adalah...",
+      "gambar": "",
+      "opsi": {
+        "A": "Menggantikan seluruh kebutuhan hijauan harian",
+        "B": "Menyediakan suplemen energi, nitrogen non-protein, dan mineral bagi mikroba rumen",
+        "C": "Mengobati penyakit kembung (bloat) akut secara instan",
+        "D": "Menurunkan nafsu makan ternak saat musim kemarau",
+        "E": "Mengawetkan pakan hijauan agar tahan berbulan-bulan"
+      }
+    },
+    {
+      "id": "3",
+      "teks": "Tanda birahi (estrus) paling khas pada sapi betina yang menunjukkan waktu tepat untuk persiapan Inseminasi Buatan adalah...",
+      "gambar": "",
+      "opsi": {
+        "A": "Sapi terus berbaring dan tidak mau bangun",
+        "B": "Suhu tubuh turun drastis disertai diare",
+        "C": "Nafsu makan meningkat tajam dan tidur pulas",
+        "D": "Keluar lendir bening dari vulva dan diam saat dinaiki (standing heat)",
+        "E": "Bulu berdiri kasar dan mata cekung"
+      }
+    },
+    {
+      "id": "4",
+      "teks": "Bahan hijauan yang difermentasi dalam kondisi anaerob (kedap udara) untuk persediaan pakan musim kemarau disebut...",
+      "gambar": "",
+      "opsi": {
+        "A": "Silase",
+        "B": "Hay",
+        "C": "Konsentrat",
+        "D": "Amoniasi kering",
+        "E": "Tepung ikan"
+      }
+    },
+    {
+      "id": "5",
+      "teks": "Pemberian kolostrum pada pedet (anak sapi) yang baru lahir sangat penting dilakukan pada jam-jam pertama karena kolostrum kaya akan...",
+      "gambar": "",
+      "opsi": {
+        "A": "Serat kasar tinggi untuk menguatkan gigi",
+        "B": "Antibodi (imunoglobulin) untuk kekebalan pasif pedet",
+        "C": "Urea untuk mempercepat fermentasi rumen",
+        "D": "Lemak jenuh rendah untuk mengurangi bobot lahir",
+        "E": "Kalsium karbonat murni sebagai pengganti air minum"
+      }
+    }
+  ]
+}
