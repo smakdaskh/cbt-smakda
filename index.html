@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>CBT Produktif ATR - SMK N 2 Sukoharjo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    .no-select {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* ============ HALAMAN DEPAN ============ */
+    #startScreen {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+    .brand { text-align: center; margin-bottom: 16px; }
+    .brand img { width: 78px; height: 78px; object-fit: contain; margin-bottom: 8px; }
+    .brand h1 { font-size: 18px; line-height: 1.3; font-weight: 800; color: #0f172a; }
+    .brand p { font-size: 12.5px; color: #64748b; margin-top: 3px; }
+
+    .rules-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+    .rules-box ul { padding-left: 16px; margin-top: 4px; }
+    .rules-box li { margin-bottom: 2px; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field select, .field input {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+    }
+    .field select:focus, .field input:focus {
+      border-color: #0284c7;
+      background: #ffffff;
+    }
+    .field select:disabled { opacity: 0.6; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      margin-top: 6px;
+      font-size: 15px;
+      color: #ffffff;
+      background: #0284c7;
+    }
+    .btn-primary:active { background: #0369a1; }
+
+    /* ============ HALAMAN UJIAN ============ */
+    #examScreen {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background: #f8fafc;
+      position: relative;
+    }
+
+    /* Watermark anti-foto layar */
+    #watermarkLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+      opacity: 0.065;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: space-around;
+      justify-content: space-around;
+      transform: rotate(-24deg) scale(1.25);
+    }
+    .wm-item {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      padding: 24px 18px;
+      white-space: nowrap;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #0f172a;
+      color: #ffffff;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .top-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .top-logo {
+      width: 30px; height: 30px; border-radius: 6px;
+      background: #fff; padding: 2px; object-fit: contain; flex-shrink: 0;
+    }
+    .meta { min-width: 0; line-height: 1.2; }
+    .meta-name {
+      font-size: 12.5px; font-weight: 700;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .meta-sub {
+      font-size: 11px; color: #cbd5e1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill {
+      font-size: 12px; font-weight: 800;
+      padding: 5px 8px; border-radius: 8px; white-space: nowrap;
+    }
+    .pill-timer { background: #1e293b; color: #38bdf8; border: 1px solid #334155; }
+    .pill-timer.low { background: #991b1b; color: #fee2e2; border-color: #ef4444; }
+    .pill-cheat { background: #166534; color: #dcfce7; }
+    .pill-cheat.danger { background: #b91c1c; color: #fee2e2; }
+    .btn-nav-toggle {
+      background: #0284c7; color: #fff; padding: 6px 9px;
+      font-size: 12px; border-radius: 8px;
+    }
+
+    /* Area Soal */
+    .exam-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px 24px;
+      position: relative;
+      z-index: 6;
+    }
+    .q-container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .q-num {
+      font-size: 13.5px; font-weight: 800; color: #0284c7;
+      background: #e0f2fe; padding: 4px 10px; border-radius: 20px;
+    }
+    .q-progress { font-size: 12px; color: #64748b; font-weight: 600; }
+
+    .q-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 12px;
+      display: block;
+      object-fit: contain;
+    }
+    .q-text {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #0f172a;
+      margin-bottom: 16px;
+      white-space: pre-wrap;
+    }
+
+    .opsi-list { display: flex; flex-direction: column; gap: 10px; }
+    .opsi-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .opsi-item.selected {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .opsi-badge {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .opsi-item.selected .opsi-badge {
+      background: #0284c7; color: #ffffff;
+    }
+    .opsi-text {
+      font-size: 14.5px;
+      line-height: 1.45;
+      color: #1e293b;
+      padding-top: 3px;
+    }
+
+    /* Footer Navigasi */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+    .btn-foot {
+      padding: 10px 14px;
+      font-size: 13.5px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+    .btn-prev { background: #e2e8f0; color: #1e293b; }
+    .btn-ragu { background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; }
+    .btn-ragu.active { background: #f59e0b; color: #ffffff; }
+    .btn-next { background: #0284c7; color: #ffffff; }
+    .btn-finish { background: #16a34a; color: #ffffff; }
+
+    /* ============ MODAL DAFTAR NOMOR ============ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      max-height: 82vh;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 800; }
+    .grid-num {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      overflow-y: auto;
+      padding: 4px 0 12px;
+    }
+    .num-btn {
+      padding: 10px 0;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #334155;
+      cursor: pointer;
+    }
+    .num-btn.answered { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .num-btn.doubt { background: #f59e0b; border-color: #d97706; color: #fff; }
+    .num-btn.current { box-shadow: 0 0 0 3px #0284c7; }
+    .legend {
+      display: flex; gap: 10px; font-size: 11.5px; color: #475569;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+    /* ============ LAYAR TERKUNCI (ANTI-CURANG) ============ */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: #991b1b;
+      color: #ffffff;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 24px 20px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+    }
+    .lock-icon {
+      width: 58px; height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+    }
+    .lock-card h2 { font-size: 19px; color: #b91c1c; margin-bottom: 6px; }
+    .lock-reason {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin: 10px 0 14px;
+    }
+    .lock-card p { font-size: 12.5px; color: #475569; line-height: 1.45; margin-bottom: 12px; }
+    .lock-err { font-size: 12px; color: #dc2626; font-weight: 700; min-height: 18px; margin-top: 6px; }
+
+    /* ============ LAYAR SELESAI ============ */
+    #finishScreen {
+      display: none;
+      min-height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .score-big {
+      font-size: 46px;
+      font-weight: 900;
+      color: #0284c7;
+      margin: 10px 0;
+    }
+    .finish-meta {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      text-align: left;
+      line-height: 1.6;
+      margin: 14px 0;
+    }
+    @media print {
+      body { display: none !important; }
+    }
+  </style>
+</head>
+<body class="no-select">
+
+  <!-- 1. HALAMAN DEPAN -->
+  <main id="startScreen">
+    <section class="card">
+      <div class="brand">
+        <img id="logoFront" alt="Logo SMK N 2 Sukoharjo">
+        <h1>CBT Produktif ATR<br>SMK N 2 Sukoharjo</h1>
+        <p>Sistem Ujian Pilihan Ganda Anti-Kecurangan</p>
+      </div>
+
+      <div class="rules-box">
+        <strong>PERATURAN KETAT UJIAN:</strong>
+        <ul>
+          <li>Ujian berjalan dalam mode <b>Layar Penuh (Fullscreen)</b>.</li>
+          <li>Dilarang pindah tab, keluar fullscreen, membuka Google/AI, split screen, layar mengambang, copy-paste, atau screenshot.</li>
+          <li>Pelanggaran akan <b>otomatis mengunci soal + membunyikan alarm</b> dan hanya bisa dibuka oleh <b>PIN Pengawas</b>.</li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <label for="selKelas">Kelas</label>
+        <select id="selKelas"><option value="">-- Pilih Kelas --</option></select>
+      </div>
+      <div class="field">
+        <label for="selSiswa">Nama Siswa</label>
+        <select id="selSiswa" disabled><option value="">-- Pilih Kelas Dulu --</option></select>
+      </div>
+      <div class="field">
+        <label for="selMapel">Mata Pelajaran</label>
+        <select id="selMapel"><option value="">-- Pilih Mata Pelajaran --</option></select>
+      </div>
+
+      <button id="btnMulai" class="btn btn-primary" disabled>Masuk & Mulai Ujian</button>
+      <div id="startErr" class="lock-err" style="text-align:center;"></div>
+    </section>
+  </main>
+
+  <!-- 2. HALAMAN UJIAN -->
+  <section id="examScreen">
+    <div id="watermarkLayer"></div>
+
+    <header class="topbar">
+      <div class="top-left">
+        <img id="logoBar" class="top-logo" alt="Logo">
+        <div class="meta">
+          <div class="meta-name" id="lblNama">-</div>
+          <div class="meta-sub" id="lblMapel">-</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <div id="pillTimer" class="pill pill-timer">00:00</div>
+        <div id="pillCheat" class="pill pill-cheat">Pelanggaran: 0</div>
+        <button id="btnGrid" class="btn btn-nav-toggle">Soal</button>
+      </div>
+    </header>
+
+    <main class="exam-body">
+      <article class="q-container">
+        <div class="q-header">
+          <span class="q-num" id="qNum">Soal 1</span>
+          <span class="q-progress" id="qProgress">Terjawab: 0 / 0</span>
+        </div>
+        <img id="qImg" class="q-img" style="display:none;" alt="Gambar Soal">
+        <div id="qText" class="q-text">Memuat soal...</div>
+        <div id="opsiList" class="opsi-list"></div>
+      </article>
+    </main>
+
+    <footer class="bottombar">
+      <button id="btnPrev" class="btn btn-foot btn-prev">&larr; Sebelumnya</button>
+      <button id="btnRagu" class="btn btn-foot btn-ragu">Ragu</button>
+      <button id="btnNext" class="btn btn-foot btn-next">Selanjutnya &rarr;</button>
+    </footer>
+  </section>
+
+  <!-- 3. MODAL DAFTAR NOMOR SOAL -->
+  <div id="gridModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Daftar Nomor Soal</h3>
+        <button id="btnCloseGrid" class="btn" style="padding:6px 10px;background:#e2e8f0;">Tutup</button>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#16a34a;"></i>Dijawab</span>
+        <span><i class="dot" style="background:#f59e0b;"></i>Ragu</span>
+        <span><i class="dot" style="background:#cbd5e1;"></i>Belum</span>
+      </div>
+      <div id="gridNum" class="grid-num"></div>
+      <button id="btnFinishFromGrid" class="btn btn-primary" style="background:#16a34a;">Kirim & Selesaikan Ujian</button>
+    </div>
+  </div>
+
+  <!-- 4. LAYAR TERKUNCI (ANTI-CURANG) -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <div class="lock-icon">!</div>
+      <h2>UJIAN TERKUNCI</h2>
+      <div id="lockReason" class="lock-reason">Terdeteksi pelanggaran</div>
+      <p>
+        Aktivitas ini telah terekam ke server guru (Total pelanggaran: <b id="lockCount">1</b>).
+        Silakan panggil pengawas ruangan untuk memasukkan <b>PIN Pengawas</b> agar ujian dapat dilanjutkan.
+      </p>
+      <div class="field">
+        <input id="inputPinPengawas" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN Pengawas">
+      </div>
+      <button id="btnUnlock" class="btn btn-primary" style="background:#b91c1c;">Buka Kunci Ujian</button>
+      <div id="lockErr" class="lock-err"></div>
+    </div>
+  </div>
+
+  <!-- 5. HALAMAN SELESAI -->
+  <section id="finishScreen">
+    <div class="card" style="text-align:center;">
+      <img id="logoFinish" style="width:68px;height:68px;object-fit:contain;margin-bottom:8px;" alt="Logo">
+      <h2 style="font-size:20px;color:#166534;">Ujian Selesai & Tersimpan</h2>
+      <div id="boxNilai" style="display:none;">
+        <div style="font-size:12.5px;color:#64748b;margin-top:8px;">Nilai Akhir</div>
+        <div id="lblNilai" class="score-big">0</div>
+        <div id="lblBenar" style="font-size:13px;font-weight:700;color:#334155;"></div>
+      </div>
+      <div id="finishMeta" class="finish-meta"></div>
+      <button id="btnRetrySubmit" class="btn btn-primary" style="display:none;background:#d97706;margin-bottom:8px;">Kirim Ulang Jawaban ke Server</button>
+      <button id="btnBackHome" class="btn btn-primary">Kembali ke Halaman Depan</button>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA (WAJIB ISI SUPABASE_URL & SUPABASE_ANON_KEY)
+    // =========================================================================
+    const CONFIG = {
+      SUPABASE_URL: "https://PROJECT_KAMU.supabase.co",
+      SUPABASE_ANON_KEY: "TEMPEL_ANON_PUBLIC_KEY_DISINI",
+
+      // Pengaturan Anti-Kecurangan
+      KUNCI_SAAT_CURANG: true,     // true = langsung kunci layar + minta PIN pengawas
+      ALARM_SUARA: true,           // true = bunyi beep keras saat curang
+      PIN_DARURAT_OFFLINE: "992026" // Hanya aktif jika HP/Wi-Fi benar-benar putus saat pengawas buka kunci
+    };
+
+    // Daftar File Soal di folder /soal/ pada repository GitHub
+    const DAFTAR_MAPEL = [
+      { id: "konsentrasi-atr", nama: "Konsentrasi Keahlian ATR", file: "soal/konsentrasi-atr.json" }
+      // Tambahkan mapel lain di bawah ini jika file JSON-nya sudah diunggah:
+      // { id: "kwu-atr", nama: "Kreativitas, Inovasi, dan Kewirausahaan ATR", file: "soal/kwu-atr.json" },
+      // { id: "pilihan-atr", nama: "Mapel Pilihan ATR", file: "soal/pilihan-atr.json" }
+    ];
+
+    // Daftar Siswa XI ATR A & XI ATR B
+    const DATA_SISWA = {
+      "XI ATR A": [
+        "ABDUL JALIL KHAIRURROFIQ","AGUNG TRI WIBOWO","AGUS SUBAGIO","AGUSTIO ANGGARA",
+        "ASSYFA SALSABILA MUAZZAROH","ASYIFA NUR ROCHMAH","AZBARUDIN","DANANG RIDHO SAPUTRA",
+        "DIVA AUFA SALSABILA","FADILA PUTRI ISNAINI","FADILLA NAUFAL ANTOLINO","FAIRUZ SYARIFA RAFIDA",
+        "HAMMAM EZA RADHITYA","HANIFAH WULAN OKTAVIA","HUSNUL KHOTIMAH","ILHAM NAEZAR YAHYA",
+        "KAILA INAYA PUTRI","MAFIKA YULIAWANGI","MUH. BINTANG SEJAGAT SUPRIYANTO","MUHAMAD ADLU KHOIRUL LATIFU",
+        "MUHAMMAD AFRIZAL MAULANA","MUHAMMAD ARIEL MAULANA","PRATAMA TAUHID HOSEA PRASETYO","RADITYA INDRA DESVIANO",
+        "RADITYA VIAN SAPUTRA","RAFA KHAIRIL AKBAR","RIKA PUTRI MARDANI","RISKY ALDHI MAULANA",
+        "RUDY DEAN LAKSMANA","SALIM CANDRA","SATRIA GALIH DWI WICAKSANA","SATRIA PUTRA JAWA",
+        "SAY AYU PRAMESTI","ZAID NAFIQ OKTION"
+      ],
+      "XI ATR B": [
+        "AHMAD PRASETYO WIBOWO","ALDIANSYAH MUHAMAD RIDWAN","ALFARIS AGNESTA PUTRA","ARDIYAN GALANG RAMBU RAMADHANI",
+        "DELIMA PUTRI ARYANI","DENIS AFNI INDRIYANI","DIAZ AINUR YAQIN","DINDA KHAIRINA ASYAHLA",
+        "FARHAN ABDUL RAHMAN","FITRAH ALFARIZY","FREELASTYANTA THREESAFIRE DERAINYZUHA","INA ANTA MAULANA",
+        "IQNU GUNTUR WICAKSONO","JIHAN AUDIA AZZAHRA","JULIANA PURWANINGSIH","MICCO RADITYA PRATAMA",
+        "MIFTAHARANI AULIA DEWANTI","MOH FATHIR KURNIAWAN","MUAMMAR RIZQI KURNIAWAN","MUHAMMAD ILHAM RAMADHAN",
+        "MUKHLAS ADI WICAKSONO","NOVA TIARA MEDINA","NOVEMBERIO GIBRAN","RAFFA MAULANA RAMDHAN",
+        "RAFFI ANWAR","RAHMAT ABDUL ROZZAQ","RHINO BAGUS CAHYO UTOMO","RIZQI ALAM KUSUMA",
+        "ROHIM RAMDANI","ROVI'I JIWANTORO","RYANDHANU YUSUF MAULANA","SAZQIA NUR ISNAINI",
+        "WAKHID NURRAHMAN","WILDAN APRILLIYANTO"
+      ]
+    };
+
+    const LOGO_DATA_URI = "data:image/jpeg;base64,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";
+
+    // Elemen DOM
+    const elStart = document.getElementById('startScreen');
+    const elExam = document.getElementById('examScreen');
+    const elLock = document.getElementById('lockScreen');
+    const elFinish = document.getElementById('finishScreen');
+    const selKelas = document.getElementById('selKelas');
+    const selSiswa = document.getElementById('selSiswa');
+    const selMapel = document.getElementById('selMapel');
+    const btnMulai = document.getElementById('btnMulai');
+    const startErr = document.getElementById('startErr');
+    const lblNama = document.getElementById('lblNama');
+    const lblMapel = document.getElementById('lblMapel');
+    const pillTimer = document.getElementById('pillTimer');
+    const pillCheat = document.getElementById('pillCheat');
+    const qNum = document.getElementById('qNum');
+    const qProgress = document.getElementById('qProgress');
+    const qImg = document.getElementById('qImg');
+    const qText = document.getElementById('qText');
+    const opsiList = document.getElementById('opsiList');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnRagu = document.getElementById('btnRagu');
+    const btnNext = document.getElementById('btnNext');
+    const btnGrid = document.getElementById('btnGrid');
+    const gridModal = document.getElementById('gridModal');
+    const gridNum = document.getElementById('gridNum');
+    const lockReason = document.getElementById('lockReason');
+    const lockCount = document.getElementById('lockCount');
+    const inputPin = document.getElementById('inputPinPengawas');
+    const btnUnlock = document.getElementById('btnUnlock');
+    const lockErr = document.getElementById('lockErr');
+
+    const ACTIVE_KEY = 'cbt_atr_active_session_v1';
+    let soalPack = null;
+    let soalList = [];
+    let state = null;
+    let timerInt = null;
+    let focusInt = null;
+    let audioCtx = null;
+    let lastCheatTs = 0;
+    let ignoreUntil = 0;
+    let fullscreenActiveEver = false;
+    let wasFocused = true;
+    let baseline = { w: 0, h: 0, outerH: 0, landscape: false };
+    let pendingSubmitPayload = null;
+
+    // ============ UTILITAS ACAK DETERMINISTIK ============
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+    function mulberry32(a) {
+      return function () {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function shuffleSeeded(arr, seedStr) {
+      const copy = arr.slice();
+      const rand = mulberry32(hashSeed(seedStr));
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function supabaseSiap() {
+      return CONFIG.SUPABASE_URL.startsWith('https://') &&
+             !CONFIG.SUPABASE_URL.includes('PROJECT_KAMU') &&
+             !CONFIG.SUPABASE_ANON_KEY.includes('TEMPEL_');
+    }
+
+    // ============ INISIALISASI ============
+    (function init() {
+      document.getElementById('logoFront').src = LOGO_DATA_URI;
+      document.getElementById('logoBar').src = LOGO_DATA_URI;
+      document.getElementById('logoFinish').src = LOGO_DATA_URI;
+
+      Object.keys(DATA_SISWA).forEach(kls => {
+        const o = document.createElement('option');
+        o.value = kls; o.textContent = kls;
+        selKelas.appendChild(o);
+      });
+      DAFTAR_MAPEL.forEach((m, idx) => {
+        const o = document.createElement('option');
+        o.value = idx; o.textContent = m.nama;
+        selMapel.appendChild(o);
+      });
+
+      // Cek jika ada sesi ujian aktif sebelumnya (anti kabur lewat refresh)
+      try {
+        const saved = localStorage.getItem(ACTIVE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.aktif && parsed.mapelFile) {
+            pulihkanSesi(parsed);
+          }
+        }
+      } catch (e) {}
+    })();
+
+    selKelas.addEventListener('change', function () {
+      const kls = this.value;
+      selSiswa.innerHTML = '';
+      if (!kls || !DATA_SISWA[kls]) {
+        selSiswa.disabled = true;
+        selSiswa.innerHTML = '<option value="">-- Pilih Kelas Dulu --</option>';
+      } else {
+        selSiswa.disabled = false;
+        const d = document.createElement('option');
+        d.value = ''; d.textContent = '-- Pilih Nama Siswa --';
+        selSiswa.appendChild(d);
+        DATA_SISWA[kls].forEach(n => {
+          const o = document.createElement('option');
+          o.value = n; o.textContent = n;
+          selSiswa.appendChild(o);
+        });
+      }
+      cekStart();
+    });
+    selSiswa.addEventListener('change', cekStart);
+    selMapel.addEventListener('change', cekStart);
+
+    function cekStart() {
+      btnMulai.disabled = !(selKelas.value && selSiswa.value && selMapel.value !== '');
+    }
+
+    // ============ MULAI / PULIHKAN UJIAN ============
+    btnMulai.addEventListener('click', async function () {
+      const mapelObj = DAFTAR_MAPEL[Number(selMapel.value)];
+      if (!mapelObj) return;
+
+      startErr.textContent = '';
+      btnMulai.disabled = true;
+      btnMulai.textContent = 'Memuat soal...';
+      siapkanAudio();
+
+      try {
+        const res = await fetch(mapelObj.file + '?v=' + Date.now());
+        if (!res.ok) throw new Error('File soal tidak ditemukan: ' + mapelObj.file);
+        const pack = await res.json();
+        if (!pack.soal || !pack.soal.length) throw new Error('Daftar soal kosong');
+
+        const durasiMs = (Number(pack.durasiMenit) || 60) * 60 * 1000;
+        const now = Date.now();
+        state = {
+          aktif: true,
+          kelas: selKelas.value,
+          nama: selSiswa.value,
+          mapelId: pack.id || mapelObj.id,
+          mapelNama: pack.nama || mapelObj.nama,
+          mapelFile: mapelObj.file,
+          mulaiTs: now,
+          selesaiTs: now + durasiMs,
+          index: 0,
+          jawaban: {},
+          ragu: {},
+          pelanggaran: 0,
+          rincianCurang: [],
+          terkunci: false,
+          alasanKunci: ''
+        };
+        soalPack = pack;
+        simpanState();
+        masukFullscreen();
+        mulaiTampilanUjian();
+      } catch (err) {
+        startErr.textContent = 'Gagal memuat soal: ' + err.message;
+        btnMulai.disabled = false;
+        btnMulai.textContent = 'Masuk & Mulai Ujian';
+      }
+    });
+
+    async function pulihkanSesi(savedState) {
+      try {
+        const res = await fetch(savedState.mapelFile);
+        if (!res.ok) return;
+        soalPack = await res.json();
+        state = savedState;
+        mulaiTampilanUjian();
+        if (state.terkunci) {
+          tampilkanLayarKunci(state.alasanKunci || 'Sesi sebelumnya terkunci karena pelanggaran');
+        }
+      } catch (e) {}
+    }
+
+    function mulaiTampilanUjian() {
+      // Siapkan daftar soal & opsi (diacak deterministik berdasarkan identitas siswa)
+      const seedDasar = `${state.kelas}|${state.nama}|${state.mapelId}`;
+      const rawSoal = soalPack.acakSoal ? shuffleSeeded(soalPack.soal, seedDasar) : soalPack.soal.slice();
+
+      soalList = rawSoal.map(q => {
+        const keys = Object.keys(q.opsi || {}).filter(k => q.opsi[k] !== undefined && q.opsi[k] !== '');
+        const orderedKeys = soalPack.acakOpsi ? shuffleSeeded(keys, seedDasar + '|' + q.id) : keys;
+        return {
+          id: String(q.id),
+          teks: q.teks || '',
+          gambar: q.gambar || '',
+          opsiUrut: orderedKeys.map((origKey, idx) => ({
+            labelTampil: String.fromCharCode(65 + idx), // A, B, C, D, E
+            kunciAsli: origKey,
+            teks: q.opsi[origKey]
+          }))
+        };
+      });
+
+      elStart.style.display = 'none';
+      elFinish.style.display = 'none';
+      elExam.style.display = 'flex';
+
+      lblNama.textContent = `${state.nama} (${state.kelas})`;
+      lblMapel.textContent = state.mapelNama;
+      buatWatermark(`${state.nama} - ${state.kelas}`);
+      perbaruiBadgeCurang();
+      renderSoal();
+
+      ignoreUntil = Date.now() + 1400;
+      setTimeout(simpanBaselineLayar, 400);
+      wasFocused = true;
+      mulaiTimer();
+      mulaiPemantauanFokus();
+    }
+
+    function buatWatermark(teks) {
+      const wm = document.getElementById('watermarkLayer');
+      wm.innerHTML = '';
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement('div');
+        d.className = 'wm-item';
+        d.textContent = teks;
+        wm.appendChild(d);
+      }
+    }
+
+    // ============ RENDER SOAL & NAVIGASI ============
+    function renderSoal() {
+      const q = soalList[state.index];
+      if (!q) return;
+
+      qNum.textContent = `Soal ${state.index + 1} / ${soalList.length}`;
+      const totalTerjawab = Object.keys(state.jawaban).length;
+      qProgress.textContent = `Terjawab: ${totalTerjawab} / ${soalList.length}`;
+
+      if (q.gambar) {
+        qImg.src = q.gambar;
+        qImg.style.display = 'block';
+      } else {
+        qImg.style.display = 'none';
+        qImg.removeAttribute('src');
+      }
+
+      qText.textContent = q.teks;
+      opsiList.innerHTML = '';
+
+      const terpilih = state.jawaban[q.id] || '';
+      q.opsiUrut.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'opsi-item' + (terpilih === opt.kunciAsli ? ' selected' : '');
+
+        const b = document.createElement('div');
+        b.className = 'opsi-badge';
+        b.textContent = opt.labelTampil;
+
+        const t = document.createElement('div');
+        t.className = 'opsi-text';
+        t.textContent = opt.teks;
+
+        div.appendChild(b);
+        div.appendChild(t);
+        div.addEventListener('click', function () {
+          state.jawaban[q.id] = opt.kunciAsli;
+          simpanState();
+          renderSoal();
+        });
+        opsiList.appendChild(div);
+      });
+
+      btnPrev.disabled = state.index === 0;
+      btnRagu.classList.toggle('active', !!state.ragu[q.id]);
+
+      if (state.index === soalList.length - 1) {
+        btnNext.textContent = 'Kirim Jawaban';
+        btnNext.className = 'btn btn-foot btn-finish';
+      } else {
+        btnNext.textContent = 'Selanjutnya →';
+        btnNext.className = 'btn btn-foot btn-next';
+      }
+    }
+
+    btnPrev.addEventListener('click', function () {
+      if (state.index > 0) {
+        state.index--;
+        simpanState();
+        renderSoal();
+      }
+    });
+
+    btnRagu.addEventListener('click', function () {
+      const q = soalList[state.index];
+      if (!q) return;
+      if (state.ragu[q.id]) delete state.ragu[q.id];
+      else state.ragu[q.id] = true;
+      simpanState();
+      renderSoal();
+    });
+
+    btnNext.addEventListener('click', function () {
+      if (state.index < soalList.length - 1) {
+        state.index++;
+        simpanState();
+        renderSoal();
+      } else {
+        konfirmasiKirim();
+      }
+    });
+
+    btnGrid.addEventListener('click', function () {
+      gridNum.innerHTML = '';
+      soalList.forEach((q, idx) => {
+        const b = document.createElement('button');
+        b.className = 'num-btn';
+        if (state.ragu[q.id]) b.classList.add('doubt');
+        else if (state.jawaban[q.id]) b.classList.add('answered');
+        if (idx === state.index) b.classList.add('current');
+        b.textContent = idx + 1;
+        b.addEventListener('click', function () {
+          state.index = idx;
+          simpanState();
+          renderSoal();
+          gridModal.style.display = 'none';
+        });
+        gridNum.appendChild(b);
+      });
+      gridModal.style.display = 'flex';
+    });
+
+    document.getElementById('btnCloseGrid').addEventListener('click', () => {
+      gridModal.style.display = 'none';
+    });
+    document.getElementById('btnFinishFromGrid').addEventListener('click', () => {
+      gridModal.style.display = 'none';
+      konfirmasiKirim();
+    });
+
+    // ============ TIMER ANTI-MANIPULASI ============
+    function mulaiTimer() {
+      clearInterval(timerInt);
+      const tick = () => {
+        if (!state || !state.aktif) return;
+        const sisaDetik = Math.max(0, Math.floor((state.selesaiTs - Date.now()) / 1000));
+        const m = String(Math.floor(sisaDetik / 60)).padStart(2, '0');
+        const s = String(sisaDetik % 60).padStart(2, '0');
+        pillTimer.textContent = `${m}:${s}`;
+        pillTimer.classList.toggle('low', sisaDetik <= 300);
+
+        if (sisaDetik <= 0) {
+          clearInterval(timerInt);
+          kirimUjian(true);
+        }
+      };
+      tick();
+      timerInt = setInterval(tick, 1000);
+    }
+
+    // ============ FULL FITUR ANTI-KECURANGAN ============
+    function masukFullscreen() {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (fn) {
+        try {
+          const p = fn.call(el);
+          if (p && p.then) {
+            p.then(() => { fullscreenActiveEver = true; }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+    }
+
+    function siapkanAudio() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !audioCtx) audioCtx = new AC();
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+
+    function bunyikanAlarm() {
+      if (!CONFIG.ALARM_SUARA) return;
+      try {
+        siapkanAudio();
+        if (!audioCtx) return;
+        [0, 0.22, 0.44].forEach(offset => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.25;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + offset);
+          osc.stop(audioCtx.currentTime + offset + 0.14);
+        });
+      } catch (e) {}
+    }
+
+    function simpanBaselineLayar() {
+      baseline = {
+        w: window.innerWidth,
+        h: window.innerHeight,
+        outerH: window.outerHeight || window.innerHeight,
+        landscape: window.innerWidth > window.innerHeight
+      };
+    }
+
+    function picuPelanggaran(alasan) {
+      if (!state || !state.aktif || state.terkunci) return;
+      if (Date.now() < ignoreUntil) return;
+
+      const now = Date.now();
+      if (now - lastCheatTs < 2500) return;
+      lastCheatTs = now;
+
+      const jam = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      state.pelanggaran += 1;
+      state.rincianCurang.push(`[${jam}] ${alasan}`);
+      if (state.rincianCurang.length > 30) state.rincianCurang.shift();
+
+      if (CONFIG.KUNCI_SAAT_CURANG) {
+        state.terkunci = true;
+        state.alasanKunci = alasan;
+      }
+      simpanState();
+      perbaruiBadgeCurang();
+      bunyikanAlarm();
+      kirimLogCurang(alasan, state.pelanggaran);
+
+      if (CONFIG.KUNCI_SAAT_CURANG) {
+        tampilkanLayarKunci(alasan);
+      }
+    }
+
+    function tampilkanLayarKunci(alasan) {
+      lockReason.textContent = alasan;
+      lockCount.textContent = state.pelanggaran;
+      inputPin.value = '';
+      lockErr.textContent = '';
+      elLock.style.display = 'flex';
+    }
+
+    function perbaruiBadgeCurang() {
+      pillCheat.textContent = `Pelanggaran: ${state.pelanggaran}`;
+      pillCheat.classList.toggle('danger', state.pelanggaran > 0);
+    }
+
+    // Verifikasi PIN Pengawas (Server Supabase + Fallback Offline)
+    btnUnlock.addEventListener('click', async function () {
+      const pin = inputPin.value.trim();
+      if (!pin) { lockErr.textContent = 'PIN wajib diisi'; return; }
+
+      btnUnlock.disabled = true;
+      btnUnlock.textContent = 'Memeriksa PIN...';
+      lockErr.textContent = '';
+
+      let valid = false;
+      if (supabaseSiap()) {
+        try {
+          const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/cek_pin_pengawas`, {
+            method: 'POST',
+            headers: {
+              'apikey': CONFIG.SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${CONFIG.SUPABASE_ANON_KEY}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ p_pin: pin })
+          });
+          const data = await res.json();
+          valid = !!(data && data.ok);
+        } catch (err) {
+          // Hanya pakai PIN darurat jika koneksi internet benar-benar mati
+          valid = (pin === CONFIG.PIN_DARURAT_OFFLINE);
+        }
+      } else {
+        // Mode uji coba sebelum Supabase disambungkan
+        valid = (pin === '250526' || pin === CONFIG.PIN_DARURAT_OFFLINE);
+      }
+
+      btnUnlock.disabled = false;
+      btnUnlock.textContent = 'Buka Kunci Ujian';
+
+      if (!valid) {
+        lockErr.textContent = 'PIN Pengawas salah!';
+        return;
+      }
+
+      state.terkunci = false;
+      state.alasanKunci = '';
+      simpanState();
+      elLock.style.display = 'none';
+      ignoreUntil = Date.now() + 1800;
+      masukFullscreen();
+      setTimeout(simpanBaselineLayar, 500);
+    });
+
+    // 1. Pindah Tab / Home / Recent Apps / Buka AI
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) picuPelanggaran('Pindah Tab / Buka Aplikasi Lain (Google/AI)');
+    });
+    window.addEventListener('pagehide', function () {
+      picuPelanggaran('Menutup / Meninggalkan Halaman Ujian');
+    });
+
+    // 2. Keluar Fullscreen
+    document.addEventListener('fullscreenchange', function () {
+      if (!document.fullscreenElement && fullscreenActiveEver) {
+        picuPelanggaran('Keluar dari Mode Layar Penuh (Fullscreen)');
+      }
+    });
+
+    // 3. Kehilangan Fokus (Layar Mengambang / Pop-up / Sidebar AI)
+    window.addEventListener('blur', function () {
+      wasFocused = false;
+      picuPelanggaran('Membuka Aplikasi Lain / Layar Mengambang');
+    });
+    window.addEventListener('focus', function () { wasFocused = true; });
+
+    function mulaiPemantauanFokus() {
+      clearInterval(focusInt);
+      focusInt = setInterval(function () {
+        if (!state || !state.aktif || state.terkunci || document.hidden) return;
+        const f = document.hasFocus();
+        if (wasFocused && !f) {
+          wasFocused = false;
+          picuPelanggaran('Membuka Layar Mengambang / Keluar Fokus');
+        } else if (!wasFocused && f) {
+          wasFocused = true;
+        }
+      }, 1500);
+    }
+
+    // 4. Split Screen & Floating Window (Resize non-rotasi)
+    let resizeTmr = null;
+    window.addEventListener('resize', function () {
+      if (!state || !state.aktif || state.terkunci || Date.now() < ignoreUntil) return;
+      clearTimeout(resizeTmr);
+      resizeTmr = setTimeout(function () {
+        if (!state || !state.aktif || state.terkunci) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const outerH = window.outerHeight || h;
+        const isLandscape = w > h;
+        if (isLandscape !== baseline.landscape) {
+          simpanBaselineLayar();
+          return;
+        }
+        const lebarTurun = baseline.w > 0 && w < baseline.w * 0.85;
+        const tinggiTurun = baseline.h > 0 && h < baseline.h * 0.78;
+        const outerTurun = baseline.outerH > 0 && outerH < baseline.outerH * 0.78;
+
+        if (lebarTurun) picuPelanggaran('Membuka Layar Mengambang / Split Screen');
+        else if (tinggiTurun || outerTurun) picuPelanggaran('Membuka Split Screen');
+      }, 350);
+    });
+
+    // 5. Blokir Copy, Cut, Paste, Klik Kanan, Drag, Screenshot & DevTools
+    ['copy', 'cut', 'paste', 'contextmenu', 'dragstart'].forEach(evt => {
+      document.addEventListener(evt, function (e) {
+        if (!state || !state.aktif || state.terkunci) return;
+        e.preventDefault();
+        if (evt !== 'dragstart') picuPelanggaran(`Percobaan ${evt.toUpperCase()}`);
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!state || !state.aktif || state.terkunci) return;
+      const k = (e.key || '').toLowerCase();
+      if (k === 'printscreen') {
+        e.preventDefault();
+        picuPelanggaran('Percobaan Screenshot (PrintScreen)');
+      } else if (k === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i', 'j', 'c', 's'].includes(k))) {
+        e.preventDefault();
+        picuPelanggaran('Percobaan Membuka DevTools / Screenshot');
+      } else if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'u', 'p', 's'].includes(k)) {
+        e.preventDefault();
+        picuPelanggaran('Percobaan Shortcut Terlarang (Ctrl+' + k.toUpperCase() + ')');
+      }
+    });
+
+    // ============ KIRIM LOG & JAWABAN KE SUPABASE ============
+    function kirimLogCurang(jenis, ke) {
+      if (!supabaseSiap()) return;
+      fetch(`${CONFIG.SUPABASE_URL}/rest/v1/log_curang`, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${CONFIG.SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          kelas: state.kelas,
+          nama: state.nama,
+          mapel: state.mapelNama,
+          jenis: jenis,
+          pelanggaran_ke: ke,
+          info_layar: `${window.innerWidth}x${window.innerHeight} (Scr ${screen.width}x${screen.height})`
+        })
+      }).catch(() => {});
+    }
+
+    function konfirmasiKirim() {
+      const terjawab = Object.keys(state.jawaban).length;
+      const belum = soalList.length - terjawab;
+      const ragu = Object.keys(state.ragu).length;
+      const pesan = `Ringkasan Jawaban:\n• Dijawab: ${terjawab} soal\n• Belum dijawab: ${belum} soal\n• Ragu-ragu: ${ragu} soal\n\nYakin ingin mengirim jawaban sekarang?`;
+      if (confirm(pesan)) kirimUjian(false);
+    }
+
+    async function kirimUjian(karenaWaktuHabis) {
+      clearInterval(timerInt);
+      clearInterval(focusInt);
+      elLock.style.display = 'none';
+
+      const durasiDetik = Math.max(1, Math.floor((Date.now() - state.mulaiTs) / 1000));
+      pendingSubmitPayload = {
+        p_kelas: state.kelas,
+        p_nama: state.nama,
+        p_mapel_id: state.mapelId,
+        p_mapel_nama: state.mapelNama,
+        p_jawaban: state.jawaban,
+        p_pelanggaran: state.pelanggaran,
+        p_rincian: state.rincianCurang.join('; '),
+        p_durasi: durasiDetik
+      };
+
+      state.aktif = false;
+      state.terkunci = false;
+      try { localStorage.removeItem(ACTIVE_KEY); } catch (e) {}
+      if (document.fullscreenElement) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
+
+      elExam.style.display = 'none';
+      elFinish.style.display = 'flex';
+      await eksekusiKirimServer(karenaWaktuHabis);
+    }
+
+    async function eksekusiKirimServer(karenaWaktuHabis) {
+      const metaEl = document.getElementById('finishMeta');
+      const boxNilai = document.getElementById('boxNilai');
+      const btnRetry = document.getElementById('btnRetrySubmit');
+      btnRetry.style.display = 'none';
+
+      if (!supabaseSiap()) {
+        metaEl.innerHTML = `<b>Mode Uji Coba (Supabase belum diisi)</b><br>Nama: ${pendingSubmitPayload.p_nama}<br>Kelas: ${pendingSubmitPayload.p_kelas}<br>Terjawab: ${Object.keys(pendingSubmitPayload.p_jawaban).length} soal<br>Pelanggaran: ${pendingSubmitPayload.p_pelanggaran}`;
+        return;
+      }
+
+      metaEl.textContent = 'Sedang mengirim jawaban & menghitung nilai di server...';
+
+      try {
+        const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/kirim_ujian`, {
+          method: 'POST',
+          headers: {
+            'apikey': CONFIG.SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${CONFIG.SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(pendingSubmitPayload)
+        });
+        const hasil = await res.json();
+        if (!res.ok || !hasil.ok) throw new Error(hasil.error || 'Respon server error');
+
+        if (soalPack && soalPack.tampilkanNilai) {
+          boxNilai.style.display = 'block';
+          document.getElementById('lblNilai').textContent = hasil.nilai;
+          document.getElementById('lblBenar').textContent = `Benar ${hasil.benar} dari ${hasil.total} soal`;
+        } else {
+          boxNilai.style.display = 'none';
+        }
+
+        metaEl.innerHTML =
+          `<b>Nama:</b> ${pendingSubmitPayload.p_nama}<br>` +
+          `<b>Kelas:</b> ${pendingSubmitPayload.p_kelas}<br>` +
+          `<b>Mapel:</b> ${pendingSubmitPayload.p_mapel_nama}<br>` +
+          `<b>Total Pelanggaran:</b> ${pendingSubmitPayload.p_pelanggaran}` +
+          (karenaWaktuHabis ? `<br><span style="color:#b91c1c;"><b>Catatan:</b> Dikirim otomatis karena waktu habis.</span>` : '');
+      } catch (err) {
+        metaEl.innerHTML = `<span style="color:#b91c1c;"><b>Gagal mengirim karena koneksi lemah:</b> ${err.message}.<br>Jangan tutup halaman ini, tekan tombol Kirim Ulang di bawah.</span>`;
+        btnRetry.style.display = 'block';
+      }
+    }
+
+    document.getElementById('btnRetrySubmit').addEventListener('click', () => eksekusiKirimServer(false));
+    document.getElementById('btnBackHome').addEventListener('click', () => location.reload());
+
+    function simpanState() {
+      try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+  </script>
+</body>
+</html>
