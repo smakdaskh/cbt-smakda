@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Guru - CBT ATR SMK N 2 Sukoharjo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #0f172a; padding: 16px; }
+    .login-card { max-width: 380px; margin: 60px auto; background: #fff; padding: 24px; border-radius: 14px; border: 1px solid #e2e8f0; text-align: center; }
+    .login-card h2 { font-size: 19px; margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: #64748b; margin-bottom: 16px; }
+    input, select { padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 14px; }
+    .btn { border: none; border-radius: 9px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+    .btn-blue { background: #0284c7; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-dark { background: #334155; color: #fff; }
+
+    #dash { display: none; max-width: 1180px; margin: 0 auto; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
+    .stat-label { font-size: 12px; color: #64748b; font-weight: 600; }
+    .stat-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab-btn { padding: 9px 14px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .table-wrap { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; white-space: nowrap; }
+    .badge-red { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+    .badge-ok { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginBox" class="login-card">
+    <h2>Dashboard Guru CBT ATR</h2>
+    <p>Masukkan PIN Admin untuk melihat nilai & log kecurangan</p>
+    <input id="pinAdmin" type="password" placeholder="PIN Admin" style="width:100%;margin-bottom:10px;">
+    <button id="btnLogin" class="btn btn-blue" style="width:100%;">Masuk Dashboard</button>
+    <div id="loginErr" style="color:#dc2626;font-size:12.5px;font-weight:700;margin-top:8px;"></div>
+  </div>
+
+  <div id="dash">
+    <div class="head">
+      <div>
+        <h2 style="font-size:20px;">Pantau Ujian & Rekap Nilai ATR</h2>
+        <div id="lastUpdate" style="font-size:12px;color:#64748b;">-</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnRefresh" class="btn btn-blue">&#8635; Refresh Data</button>
+        <button id="btnExport" class="btn btn-green">Download Excel (.CSV)</button>
+        <button id="btnLogout" class="btn btn-dark">Keluar</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box"><div class="stat-label">Sudah Mengumpulkan</div><div id="stMasuk" class="stat-val">0</div></div>
+      <div class="stat-box"><div class="stat-label">Rata-rata Nilai</div><div id="stRata" class="stat-val" style="color:#0284c7;">0</div></div>
+      <div class="stat-box"><div class="stat-label">Siswa Terdeteksi Curang</div><div id="stCurang" class="stat-val" style="color:#dc2626;">0</div></div>
+      <div class="stat-box"><div class="stat-label">Total Kejadian Curang (Live)</div><div id="stLog" class="stat-val" style="color:#d97706;">0</div></div>
+    </div>
+
+    <div class="toolbar">
+      <select id="filterKelas"><option value="">Semua Kelas</option></select>
+      <select id="filterMapel"><option value="">Semua Mapel</option></select>
+    </div>
+
+    <div class="tabs">
+      <button id="tabHasil" class="tab-btn active">Rekap Nilai Siswa</button>
+      <button id="tabLog" class="tab-btn">Log Kecurangan Live</button>
+    </div>
+
+    <div id="viewHasil" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mapel</th>
+            <th>Benar</th><th>Nilai</th><th>Pelanggaran</th><th>Rincian Curang</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyHasil"></tbody>
+      </table>
+    </div>
+
+    <div id="viewLog" class="table-wrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu</th><th>Kelas</th><th>Nama Siswa</th><th>Mapel</th>
+            <th>Jenis Pelanggaran</th><th>Ke-</th><th>Layar</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyLog"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    // WAJIB SAMA DENGAN KONFIGURASI DI index.html
+    const SUPABASE_URL = "https://PROJECT_KAMU.supabase.co";
+    const SUPABASE_ANON_KEY = "TEMPEL_ANON_PUBLIC_KEY_DISINI";
+
+    let activePin = '';
+    let dataHasil = [];
+    let dataLog = [];
+
+    document.getElementById('btnLogin').addEventListener('click', () => {
+      activePin = document.getElementById('pinAdmin').value.trim();
+      muatData();
+    });
+    document.getElementById('pinAdmin').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btnLogin').click();
+    });
+    document.getElementById('btnRefresh').addEventListener('click', muatData);
+    document.getElementById('btnLogout').addEventListener('click', () => location.reload());
+
+    async function muatData() {
+      const errEl = document.getElementById('loginErr');
+      errEl.textContent = '';
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ambil_rekap`, {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ p_pin: activePin })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errEl.textContent = data.error || 'Gagal login';
+          return;
+        }
+        dataHasil = data.hasil || [];
+        dataLog = data.log || [];
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('dash').style.display = 'block';
+        document.getElementById('lastUpdate').textContent = 'Terakhir diperbarui: ' + new Date().toLocaleTimeString('id-ID');
+        isiFilter();
+        renderTabel();
+      } catch (e) {
+        errEl.textContent = 'Gagal konek ke Supabase: ' + e.message;
+      }
+    }
+
+    function isiFilter() {
+      const fk = document.getElementById('filterKelas');
+      const fm = document.getElementById('filterMapel');
+      const curK = fk.value, curM = fm.value;
+      const kelasSet = [...new Set([...dataHasil.map(x => x.kelas), ...dataLog.map(x => x.kelas)].filter(Boolean))].sort();
+      const mapelSet = [...new Set([...dataHasil.map(x => x.mapel_nama), ...dataLog.map(x => x.mapel)].filter(Boolean))].sort();
+
+      fk.innerHTML = '<option value="">Semua Kelas</option>' + kelasSet.map(k => `<option value="${k}">${k}</option>`).join('');
+      fm.innerHTML = '<option value="">Semua Mapel</option>' + mapelSet.map(m => `<option value="${m}">${m}</option>`).join('');
+      fk.value = curK; fm.value = curM;
+    }
+
+    document.getElementById('filterKelas').addEventListener('change', renderTabel);
+    document.getElementById('filterMapel').addEventListener('change', renderTabel);
+
+    function fmtWaktu(iso) {
+      return iso ? new Date(iso).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) : '-';
+    }
+
+    function renderTabel() {
+      const fk = document.getElementById('filterKelas').value;
+      const fm = document.getElementById('filterMapel').value;
+
+      const fHasil = dataHasil.filter(r => (!fk || r.kelas === fk) && (!fm || r.mapel_nama === fm));
+      const fLog = dataLog.filter(r => (!fk || r.kelas === fk) && (!fm || r.mapel === fm));
+
+      document.getElementById('stMasuk').textContent = fHasil.length;
+      const rata = fHasil.length ? (fHasil.reduce((a, b) => a + Number(b.nilai || 0), 0) / fHasil.length).toFixed(1) : '0';
+      document.getElementById('stRata').textContent = rata;
+      document.getElementById('stCurang').textContent = fHasil.filter(r => Number(r.pelanggaran) > 0).length;
+      document.getElementById('stLog').textContent = fLog.length;
+
+      document.getElementById('tbodyHasil').innerHTML = fHasil.map(r => `
+        <tr>
+          <td>${fmtWaktu(r.waktu)}</td>
+          <td>${r.kelas}</td>
+          <td><b>${r.nama}</b></td>
+          <td>${r.mapel_nama}</td>
+          <td>${r.benar}/${r.total_soal}</td>
+          <td><b>${r.nilai}</b></td>
+          <td><span class="${r.pelanggaran > 0 ? 'badge-red' : 'badge-ok'}">${r.pelanggaran}x</span></td>
+          <td style="max-width:260px;font-size:12px;">${r.rincian_curang || '-'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" style="text-align:center;color:#64748b;">Belum ada data masuk</td></tr>';
+
+      document.getElementById('tbodyLog').innerHTML = fLog.map(l => `
+        <tr>
+          <td>${fmtWaktu(l.waktu)}</td>
+          <td>${l.kelas}</td>
+          <td><b>${l.nama}</b></td>
+          <td>${l.mapel}</td>
+          <td style="color:#b91c1c;font-weight:600;">${l.jenis}</td>
+          <td><span class="badge-red">#${l.pelanggaran_ke}</span></td>
+          <td style="font-size:11.5px;color:#64748b;">${l.info_layar || '-'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="text-align:center;color:#64748b;">Belum ada pelanggaran tercatat</td></tr>';
+    }
+
+    // Ganti Tab
+    document.getElementById('tabHasil').addEventListener('click', function () {
+      this.classList.add('active');
+      document.getElementById('tabLog').classList.remove('active');
+      document.getElementById('viewHasil').style.display = 'block';
+      document.getElementById('viewLog').style.display = 'none';
+    });
+    document.getElementById('tabLog').addEventListener('click', function () {
+      this.classList.add('active');
+      document.getElementById('tabHasil').classList.remove('active');
+      document.getElementById('viewLog').style.display = 'block';
+      document.getElementById('viewHasil').style.display = 'none';
+    });
+
+    // Export CSV (bisa langsung dibuka di Excel)
+    document.getElementById('btnExport').addEventListener('click', function () {
+      const fk = document.getElementById('filterKelas').value;
+      const fm = document.getElementById('filterMapel').value;
+      const rows = dataHasil.filter(r => (!fk || r.kelas === fk) && (!fm || r.mapel_nama === fm));
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+      let csv = '\uFEFFWaktu,Kelas,Nama Siswa,Mapel,Benar,Total Soal,Nilai,Pelanggaran,Durasi (Detik),Rincian Curang\n';
+      rows.forEach(r => {
+        csv += [
+          fmtWaktu(r.waktu), r.kelas, r.nama, r.mapel_nama,
+          r.benar, r.total_soal, r.nilai, r.pelanggaran, r.durasi_detik, r.rincian_curang
+        ].map(esc).join(',') + '\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Rekap_CBT_ATR_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    });
+  </script>
+</body>
+</html>
